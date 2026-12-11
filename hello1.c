@@ -9,7 +9,7 @@
 #include "hello1.h"
 
 MODULE_AUTHOR("Maksym Martyniuk");
-MODULE_DESCRIPTION("Hello1 module: list management and timing");
+MODULE_DESCRIPTION("Hello1 module: simulated kmalloc failure");
 MODULE_LICENSE("Dual BSD/GPL");
 
 struct hello_event {
@@ -22,12 +22,15 @@ static LIST_HEAD(event_list);
 
 int print_hello(void)
 {
+	static unsigned int call_count;
 	struct hello_event *event;
 
+	call_count++;
+
 	event = kmalloc(sizeof(*event), GFP_KERNEL);
-	if (!event) {
-		pr_err("hello1: Failed to allocate memory for event\n");
-		return -ENOMEM;
+	if (call_count == 5) {
+		kfree(event);
+		event = NULL;
 	}
 
 	event->time_before = ktime_get();

@@ -2,11 +2,11 @@
 #include <linux/init.h>
 #include <linux/module.h>
 #include <linux/printk.h>
-#include <linux/errno.h>
+#include <linux/bug.h>
 #include "hello1.h"
 
 MODULE_AUTHOR("Maksym Martyniuk");
-MODULE_DESCRIPTION("Hello2 module: parameter handling and calling print_hello");
+MODULE_DESCRIPTION("Hello2 module: BUG_ON parameter check");
 MODULE_LICENSE("Dual BSD/GPL");
 
 static unsigned int count = 1;
@@ -22,11 +22,7 @@ static int __init hello2_init(void)
 		pr_warn("hello2: Warning: count is %u (0 or between 5 and 10)\n",
 			count);
 
-	if (count > 10) {
-		pr_err("hello2: Error: count (%u) is greater than 10. Aborting.\n",
-		       count);
-		return -EINVAL;
-	}
+	BUG_ON(count > 10);
 
 	for (i = 0; i < count; i++) {
 		ret = print_hello();
